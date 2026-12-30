@@ -7,20 +7,36 @@ The program collects Steam Trading Card drops: it reads your badge pages, finds 
 ## Features
 
 - Graphical interface (egui) and a terminal mode (`--cli`)
-- **Fast Drop mode (Step 1 / Step 2):**
-  - **Step 1:** Idles all games simultaneously (up to 30) for 5 minutes (or 3 hours for newer accounts / accounts that have refunded a game), stops idling, waits 1 minute, then idles each game individually for about 10 seconds to trigger the first card drop of each set before switching back to idling all.
-  - **Step 2:** Idles all games simultaneously for 30 minutes, stops idling, waits 1 minute, then idles each game individually for about 10 seconds to trigger the next card drop of each set. Repeats until all cards have dropped.
-- Standard mode: games with less than 2 hours of playtime are idled together (up to 30), the rest one at a time
-- Card checks every 15 minutes, every 5 minutes for the last card, every 6 minutes when idling several games
+- Games with less than 2 hours of playtime are idled together (up to 30), the rest one at a time
+- **Fast Mode** (`fast_drop`): automated Step 1 / Step 2 cycling to trigger card drops faster (with an optional 3-hour Step 1 wait for new accounts or accounts with refunds)
+- Card checks every 15 minutes, every 5 minutes for the last card, every 6 minutes when idling several games (standard mode)
 - Countdown to the next check
 - Game artwork for a single game, a table with card counts for several games
 - Clickable summary that opens the list of all games with remaining drops
 - Start, Stop and Skip buttons
-- Optional minimize to system tray (switches to XWayland before initializing `eframe`/`winit` on Wayland sessions, uses `_NET_WM_STATE_SKIP_TASKBAR` with X11 `sync()` and direct `unmap_window`/`map_window` handling for reliable hiding in KDE Plasma)
+- Optional minimize to system tray (forces XWayland on Wayland sessions and synchronizes `_NET_WM_STATE_SKIP_TASKBAR` for reliable taskbar hiding in KDE Plasma)
 - Blacklist and whitelist (by AppID)
-- Sorting by card count, "one game at a time", "only played games" and "Fast Drop" options
+- Sorting by card count, "one game at a time" and "only played games" options
 - English and Polish interface, light and dark theme
 - Closes itself when there are no more cards (can be turned off)
+
+## Fast Mode
+
+When **Fast Mode** is enabled in the GUI (or `fast_drop = true` in `config.toml`), the idler runs in two alternating phases:
+
+1. **Step 1:**
+   - Idles all eligible games simultaneously (up to 30) for **5 minutes** — or **3 hours (180 minutes)** if the *Step 1: wait 3 hours instead of 5 min (new accounts / refunds)* option (`fast_drop_3h = true`) is enabled.
+   - Stops the idler and waits **1 minute**.
+   - Idles each game individually for **~10 seconds** to trigger the first card drop of each set.
+   - Switches back to idling all games together (Step 2).
+
+2. **Step 2:**
+   - Idles all remaining eligible games simultaneously for **30 minutes**.
+   - Stops the idler and waits **1 minute**.
+   - Idles each game individually for **~10 seconds** to trigger the next card drop of each set.
+   - Repeats Step 2 until all cards have dropped.
+
+*Note:* For newer accounts or accounts that have recently refunded a game, Steam typically requires a 3-hour wait before the first card drop — enable the 3-hour option in that case.
 
 ## Requirements
 
@@ -55,12 +71,10 @@ The cookie expires quickly, so you will have to paste a new one from time to tim
 
 **Never share these cookies.** They give access to your account. They are stored in plain text in `~/.config/idle-master-rs/config.toml`, readable only by your user.
 
-## Fast Drop Mode (Step 1 / Step 2)
+## System Tray Notes (KDE Plasma)
 
-You can enable **Fast Drop** directly in the main window:
-
-- **`fast_drop`** — enables the Step 1 / Step 2 cycle instead of the standard idling loop.
-- **`fast_drop_3h`** — changes the Step 1 simultaneous idling wait time from **5 minutes** to **3 hours (180 minutes)**, which is required for newer accounts or accounts that have recently refunded a game.
+- On Wayland sessions, when `minimize_to_tray` is enabled, `WAYLAND_DISPLAY` and `WAYLAND_SOCKET` are unset in `main()` before `eframe`/`winit` initialization so the window uses XWayland.
+- On X11/XWayland, `withdraw()` sets `_NET_WM_STATE_SKIP_TASKBAR`, flushes and calls `conn.sync()` before unmapping the window to avoid race conditions with KWin.
 
 ## Uninstalling
 
@@ -71,7 +85,7 @@ You can enable **Fast Drop** directly in the main window:
 
 ## Differences from the original
 
-There is no pause button or statistics window, and only two languages are available.
+There is no pause button or statistics window, and only two languages are available (English and Polish).
 
 ## Credits
 

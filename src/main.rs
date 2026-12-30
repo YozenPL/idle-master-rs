@@ -75,7 +75,7 @@ pub struct Config {
     pub language: String,
     pub theme: String,
     pub minimize_to_tray: bool,
-    /// Step 1 / Step 2 fast-drop mode
+    /// Fast Mode (Step 1 / Step 2)
     pub fast_drop: bool,
     /// Wait 3 hours instead of 5 minutes in Step 1 (for newer/refunded accounts)
     pub fast_drop_3h: bool,
@@ -235,8 +235,8 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 1. Idle all games simultaneously
         log(t!(
-            "Krok {step}: idlowanie wszystkich gier ({}) przez {wait_mins} min…",
-            "Step {step}: idling all games ({}) for {wait_mins} min…",
+            "Fast Mode (Krok {step}): idlowanie wszystkich gier ({}) przez {wait_mins} min…",
+            "Fast Mode (Step {step}): idling all games ({}) for {wait_mins} min…",
             batch.len()
         ));
         {
@@ -255,8 +255,8 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 2. Stop Idler, wait 1 minute
         log(t!(
-            "Krok {step}: zatrzymano idler, oczekiwanie 1 min…",
-            "Step {step}: stopped idler, waiting 1 min…"
+            "Fast Mode (Krok {step}): zatrzymano idler, oczekiwanie 1 min…",
+            "Fast Mode (Step {step}): stopped idler, waiting 1 min…"
         ));
         if let Some(Cmd::Stop) = seconds(60, rx) {
             return Ok(());
@@ -264,8 +264,8 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 3. Idle games individually for ~10 seconds each to trigger card drops
         log(t!(
-            "Krok {step}: idlowanie pojedynczych gier po ~10 s…",
-            "Step {step}: idling games individually for ~10 s each…"
+            "Fast Mode (Krok {step}): idlowanie pojedynczych gier po ~10 s…",
+            "Fast Mode (Step {step}): idling games individually for ~10 s each…"
         ));
         for g in &batch {
             let idler = Idler::start(g.id)?;

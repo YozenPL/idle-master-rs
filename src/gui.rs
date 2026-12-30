@@ -227,13 +227,7 @@ impl eframe::App for App {
                 ui.checkbox(&mut self.cfg.one_at_a_time, t!("Tylko jedna gra naraz", "Only one game at a time"));
                 ui.checkbox(&mut self.cfg.only_played, t!("Tylko gry już uruchamiane", "Only games already played"));
                 ui.checkbox(&mut self.cfg.keep_open, t!("Nie zamykaj po zebraniu wszystkich kart", "Keep open after all cards are collected"));
-                ui.checkbox(
-                    &mut self.cfg.fast_drop,
-                    t!(
-                        "Tryb Step 1/2 (wszystkie -> stop 1m -> po 10s -> powtarzaj co 30m)",
-                        "Step 1/2 mode (all -> stop 1m -> 10s each -> repeat every 30m)"
-                    ),
-                );
+                ui.checkbox(&mut self.cfg.fast_drop, "Fast Mode");
                 if self.cfg.fast_drop {
                     ui.horizontal(|ui| {
                         ui.add_space(18.0);
