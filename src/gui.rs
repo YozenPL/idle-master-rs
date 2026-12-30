@@ -287,6 +287,12 @@ impl eframe::App for App {
                     }
                     _ => table(ui, &games),
                 });
+            } else if self.cfg.fast_drop {
+                egui::TopBottomPanel::top("tile").frame(frame).exact_height(TILE_PANEL).show(ctx, |ui| {
+                    ui.centered_and_justified(|ui| {
+                        ui.heading("Fast Mode");
+                    });
+                });
             }
         }
         self.settings_window(ctx, running);
