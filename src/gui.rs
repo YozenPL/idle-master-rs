@@ -229,7 +229,7 @@ impl eframe::App for App {
                 ui.checkbox(&mut self.cfg.one_at_a_time, t!("Tylko jedna gra naraz", "Only one game at a time"));
                 ui.checkbox(&mut self.cfg.only_played, t!("Tylko gry już uruchamiane", "Only games already played"));
                 ui.checkbox(&mut self.cfg.keep_open, t!("Nie zamykaj po zebraniu wszystkich kart", "Keep open after all cards are collected"));
-                ui.checkbox(&mut self.cfg.fast_drop, "Fast Mode");
+                ui.checkbox(&mut self.cfg.fast_drop, t!("Tryb szybki", "Fast Mode"));
                 if self.cfg.fast_drop {
                     ui.horizontal(|ui| {
                         ui.add_space(18.0);
@@ -292,7 +292,7 @@ impl eframe::App for App {
             } else if self.cfg.fast_drop {
                 egui::TopBottomPanel::top("tile").frame(frame).exact_height(TILE_PANEL).show(ctx, |ui| {
                     ui.centered_and_justified(|ui| {
-                        ui.heading("Fast Mode");
+                        ui.heading(t!("Tryb szybki", "Fast Mode"));
                     });
                 });
             }

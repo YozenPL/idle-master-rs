@@ -235,7 +235,7 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 1. Idle all games simultaneously
         log(t!(
-            "Fast Mode (Krok {step}): idlowanie wszystkich gier ({}) przez {wait_mins} min…",
+            "Tryb szybki (Krok {step}): idlowanie wszystkich gier ({}) przez {wait_mins} min…",
             "Fast Mode (Step {step}): idling all games ({}) for {wait_mins} min…",
             batch.len()
         ));
@@ -255,7 +255,7 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 2. Stop Idler, wait 1 minute
         log(t!(
-            "Fast Mode (Krok {step}): zatrzymano idler, oczekiwanie 1 min…",
+            "Tryb szybki (Krok {step}): zatrzymano idler, oczekiwanie 1 min…",
             "Fast Mode (Step {step}): stopped idler, waiting 1 min…"
         ));
         if let Some(Cmd::Stop) = seconds(60, rx) {
@@ -264,7 +264,7 @@ fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<
 
         // 3. Idle games individually for ~10 seconds each to trigger card drops
         log(t!(
-            "Fast Mode (Krok {step}): idlowanie pojedynczych gier po ~10 s…",
+            "Tryb szybki (Krok {step}): idlowanie pojedynczych gier po ~10 s…",
             "Fast Mode (Step {step}): idling games individually for ~10 s each…"
         ));
         for g in &batch {
