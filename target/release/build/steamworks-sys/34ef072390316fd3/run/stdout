@@ -1,3 +1,0 @@
-cargo:rerun-if-env-changed=STEAM_SDK_LOCATION
-cargo:rustc-link-search=/home/yozen/git/idle-master-rs/target/release/build/steamworks-sys/34ef072390316fd3/out
-cargo:rustc-link-lib=dylib=steam_api
