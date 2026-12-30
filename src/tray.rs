@@ -86,8 +86,11 @@ impl ksni::Tray for Icon {
     fn title(&self) -> String {
         "Idle Master RS".into()
     }
-    fn icon_name(&self) -> String {
-        "applications-games".into()
+    fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        let mut data = include_bytes!("../assets/icon.rgba").to_vec();
+        // the tray protocol wants ARGB
+        data.chunks_exact_mut(4).for_each(|p| p.rotate_right(1));
+        vec![ksni::Icon { width: 64, height: 64, data }]
     }
     fn activate(&mut self, _x: i32, _y: i32) {
         show(&self.0);

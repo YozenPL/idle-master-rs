@@ -140,6 +140,7 @@ impl App {
         }
         let viewport = egui::ViewportBuilder::default()
             .with_title(t!("Lista gier", "Game list"))
+            .with_icon(icon())
             .with_inner_size([WIDTH, 420.0]);
         ctx.show_viewport_immediate(egui::ViewportId::from_hash_of("games"), viewport, |ctx, _| {
             let frame = egui::Frame::central_panel(&ctx.style()).inner_margin(MARGIN);
@@ -154,6 +155,7 @@ impl App {
         let Some(before) = self.settings.clone() else { return };
         let viewport = egui::ViewportBuilder::default()
             .with_title(t!("Ustawienia", "Settings"))
+            .with_icon(icon())
             .with_inner_size([WIDTH, 275.0])
             .with_resizable(false);
         let mut close = false;
@@ -357,6 +359,11 @@ fn text_colors(ctx: &egui::Context) {
     }
 }
 
+/// Window icon; needed on X11 / XWayland, where the .desktop file is not enough.
+fn icon() -> egui::IconData {
+    egui::IconData { rgba: include_bytes!("../assets/icon.rgba").to_vec(), width: 64, height: 64 }
+}
+
 pub fn start() -> anyhow::Result<()> {
     GUI.store(true, Ordering::SeqCst);
     let (mut cfg, error) = match load(&config_path()) {
@@ -385,7 +392,7 @@ pub fn start() -> anyhow::Result<()> {
         hide_at: None,
     };
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_app_id("idle-master-rs").with_inner_size([WIDTH, HEIGHT])
+        viewport: egui::ViewportBuilder::default().with_app_id("idle-master-rs").with_icon(icon()).with_inner_size([WIDTH, HEIGHT])
             .with_min_inner_size([WIDTH, HEIGHT])
             .with_max_inner_size([WIDTH, HEIGHT])
             .with_resizable(false),
