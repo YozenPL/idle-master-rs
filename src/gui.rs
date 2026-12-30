@@ -236,8 +236,8 @@ impl eframe::App for App {
                         ui.checkbox(
                             &mut self.cfg.fast_drop_3h,
                             t!(
-                                "Krok 1: czekaj 3 godziny zamiast 5 min (nowe konta / zwroty)",
-                                "Step 1: wait 3 hours instead of 5 min (new accounts / refunds)"
+                                "Alternatywny 1-szy krok: czekaj 3 godziny zamiast 5 min (nowe konta/zwroty)",
+                                "Alternative 1st step: wait 3 hours instead of 5 min (new accounts/refunds)"
                             ),
                         );
                     });
