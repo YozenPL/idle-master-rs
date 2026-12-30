@@ -1,0 +1,1 @@
+/home/yozen/git/idle-master-rs/target/release/idle-master-rs: /home/yozen/git/idle-master-rs/build.rs /home/yozen/git/idle-master-rs/src/gui.rs /home/yozen/git/idle-master-rs/src/main.rs /home/yozen/git/idle-master-rs/src/steam.rs /home/yozen/git/idle-master-rs/src/tile.rs /home/yozen/git/idle-master-rs/src/tray.rs

@@ -1,0 +1,11 @@
+/home/yozen/git/idle-master-rs/target/release/build/socket2/c2192e8d7edd60c5/out/socket2-c2192e8d7edd60c5.d: /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/home/yozen/git/idle-master-rs/target/release/build/socket2/c2192e8d7edd60c5/out/libsocket2-c2192e8d7edd60c5.rlib: /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/home/yozen/git/idle-master-rs/target/release/build/socket2/c2192e8d7edd60c5/out/libsocket2-c2192e8d7edd60c5.rmeta: /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs /home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs
+
+/home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/lib.rs:
+/home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockaddr.rs:
+/home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/socket.rs:
+/home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sockref.rs:
+/home/yozen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/socket2-0.6.7/src/sys/unix.rs:

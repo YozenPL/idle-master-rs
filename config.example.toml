@@ -1,0 +1,13 @@
+# Cookies from steamcommunity.com (F12 → Storage → Cookies). Never show them to anyone!
+steam_login_secure = ""
+sessionid = ""
+steam_parental = ""
+
+language = "en"           # "en" | "pl"
+theme = "dark"            # "dark" | "light"
+minimize_to_tray = false
+blacklist = []          # e.g. [440, 570]
+whitelist = []          # non-empty = idle only these, without checking cards
+sort = ""               # "mostcards" | "leastcards"
+one_at_a_time = false
+only_played = false

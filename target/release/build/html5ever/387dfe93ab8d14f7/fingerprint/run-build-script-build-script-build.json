@@ -1,0 +1,1 @@
+{"rustc":3219941131209726083,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[6894592641856567887,"build_script_build",false,4503897313989917073]],"local":[{"RerunIfChanged":{"output":"release/build/html5ever/387dfe93ab8d14f7/run/stdout","paths":["src/tree_builder/rules.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
