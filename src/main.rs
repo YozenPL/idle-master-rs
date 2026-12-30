@@ -75,6 +75,10 @@ pub struct Config {
     pub language: String,
     pub theme: String,
     pub minimize_to_tray: bool,
+    /// Step 1 / Step 2 fast-drop mode
+    pub fast_drop: bool,
+    /// Wait 3 hours instead of 5 minutes in Step 1 (for newer/refunded accounts)
+    pub fast_drop_3h: bool,
 }
 
 /// Process posing as the game; dies together with its parent.
@@ -155,10 +159,8 @@ fn start_all(games: &[Game], log: Log) -> Result<Vec<Idler>> {
     Ok(idlers)
 }
 
-/// Waits; None means the time is up.
-fn minutes(m: u64, rx: &Receiver<Cmd>, log: Log) -> Option<Cmd> {
-    info(log, t!("  następne sprawdzenie za {m} min", "  next check in {m} min"));
-    let wait = Duration::from_secs(m * 60);
+/// Waits for a given duration; None means the time is up.
+fn wait_duration(wait: Duration, rx: &Receiver<Cmd>) -> Option<Cmd> {
     *NEXT_CHECK.lock().unwrap() = Some(Instant::now() + wait);
     let received = rx.recv_timeout(wait);
     *NEXT_CHECK.lock().unwrap() = None;
@@ -166,6 +168,121 @@ fn minutes(m: u64, rx: &Receiver<Cmd>, log: Log) -> Option<Cmd> {
         Ok(c) => Some(c),
         Err(RecvTimeoutError::Timeout) => None,
         Err(RecvTimeoutError::Disconnected) => Some(Cmd::Stop),
+    }
+}
+
+/// Waits; None means the time is up.
+fn minutes(m: u64, rx: &Receiver<Cmd>, log: Log) -> Option<Cmd> {
+    info(log, t!("  następne sprawdzenie za {m} min", "  next check in {m} min"));
+    wait_duration(Duration::from_secs(m * 60), rx)
+}
+
+/// Waits; None means the time is up.
+fn seconds(s: u64, rx: &Receiver<Cmd>) -> Option<Cmd> {
+    wait_duration(Duration::from_secs(s), rx)
+}
+
+fn fetch_games(web: &Web, c: &Config, skipped: &[u32], log: Log, rx: &Receiver<Cmd>) -> Result<Option<Vec<Game>>> {
+    let mut tries = 0;
+    let mut games = loop {
+        match web.games() {
+            Ok(g) => break g,
+            Err(e) if tries < 18 => {
+                tries += 1;
+                log(t!("Błąd odczytu odznak, ponowię za 10 s: {e:#}", "Could not read badges, retrying in 10 s: {e:#}"));
+                if let Ok(Cmd::Stop) = rx.recv_timeout(Duration::from_secs(10)) {
+                    return Ok(None);
+                }
+            }
+            Err(e) => return Err(e),
+        }
+    };
+    games.retain(|g| !c.blacklist.contains(&g.id) && !skipped.contains(&g.id) && ![368020, 335590].contains(&g.id));
+    games.retain(|g| !c.only_played || g.hours > 0.0);
+    match c.sort.as_str() {
+        "mostcards" => games.sort_by_key(|g| std::cmp::Reverse(g.cards)),
+        "leastcards" => games.sort_by_key(|g| g.cards),
+        _ => {}
+    }
+    Ok(Some(games))
+}
+
+fn run_fast_drop(c: &Config, web: &Web, log: Log, rx: &Receiver<Cmd>) -> Result<()> {
+    let mut skipped = Vec::new();
+    let mut step: u32 = 1;
+
+    loop {
+        let Some(games) = fetch_games(web, c, &skipped, log, rx)? else {
+            return Ok(());
+        };
+        if games.is_empty() {
+            log(t!("Koniec, nie ma więcej dropów.", "Done, no more card drops."));
+            FINISHED.store(skipped.is_empty(), Ordering::SeqCst);
+            return Ok(());
+        }
+
+        let total: u32 = games.iter().map(|g| g.cards).sum();
+        *ALL.lock().unwrap() = games.iter().map(row).collect();
+        *TOTAL.lock().unwrap() = Some((games.len(), total));
+        info(log, t!("Gier: {}, kart do zdobycia: {total}", "Games: {}, cards left: {total}", games.len()));
+
+        let batch: Vec<Game> = games.iter().take(MAX_PARALLEL).cloned().collect();
+        let wait_mins = if step == 1 {
+            if c.fast_drop_3h { 180 } else { 5 }
+        } else {
+            30
+        };
+
+        // 1. Idle all games simultaneously
+        log(t!(
+            "Krok {step}: idlowanie wszystkich gier ({}) przez {wait_mins} min…",
+            "Step {step}: idling all games ({}) for {wait_mins} min…",
+            batch.len()
+        ));
+        {
+            let _running = start_all(&batch, log)?;
+            match minutes(wait_mins, rx, log) {
+                Some(Cmd::Stop) => return Ok(()),
+                Some(Cmd::Skip) => {
+                    skipped.extend(batch.iter().map(|g| g.id));
+                    continue;
+                }
+                None => {}
+            }
+            // _running drops here -> Stop Idler
+        }
+        RUNNING.lock().unwrap().clear();
+
+        // 2. Stop Idler, wait 1 minute
+        log(t!(
+            "Krok {step}: zatrzymano idler, oczekiwanie 1 min…",
+            "Step {step}: stopped idler, waiting 1 min…"
+        ));
+        if let Some(Cmd::Stop) = seconds(60, rx) {
+            return Ok(());
+        }
+
+        // 3. Idle games individually for ~10 seconds each to trigger card drops
+        log(t!(
+            "Krok {step}: idlowanie pojedynczych gier po ~10 s…",
+            "Step {step}: idling games individually for ~10 s each…"
+        ));
+        for g in &batch {
+            let idler = Idler::start(g.id)?;
+            *RUNNING.lock().unwrap() = vec![row(g)];
+            info(log, t!("  ▶ {} ({}): 10 s", "  ▶ {} ({}): 10 s", g.name, g.id));
+            let cmd = seconds(10, rx);
+            drop(idler);
+            match cmd {
+                Some(Cmd::Stop) => return Ok(()),
+                Some(Cmd::Skip) => skipped.push(g.id),
+                None => {}
+            }
+        }
+        RUNNING.lock().unwrap().clear();
+
+        // Switch back to Step 2 (Idle all for 30 min) and repeat until all cards drop
+        step = 2;
     }
 }
 
@@ -180,29 +297,15 @@ pub fn run(c: &Config, log: Log, rx: &Receiver<Cmd>) -> Result<()> {
         return Ok(());
     }
     let web = Web::new(c)?;
+    if c.fast_drop {
+        return run_fast_drop(c, &web, log, rx);
+    }
+
     let mut skipped = Vec::new();
     loop {
-        let mut tries = 0;
-        let mut games = loop {
-            match web.games() {
-                Ok(g) => break g,
-                Err(e) if tries < 18 => {
-                    tries += 1;
-                    log(t!("Błąd odczytu odznak, ponowię za 10 s: {e:#}", "Could not read badges, retrying in 10 s: {e:#}"));
-                    if let Ok(Cmd::Stop) = rx.recv_timeout(Duration::from_secs(10)) {
-                        return Ok(());
-                    }
-                }
-                Err(e) => return Err(e),
-            }
+        let Some(mut games) = fetch_games(&web, c, &skipped, log, rx)? else {
+            return Ok(());
         };
-        games.retain(|g| !c.blacklist.contains(&g.id) && !skipped.contains(&g.id) && ![368020, 335590].contains(&g.id));
-        games.retain(|g| !c.only_played || g.hours > 0.0);
-        match c.sort.as_str() {
-            "mostcards" => games.sort_by_key(|g| std::cmp::Reverse(g.cards)),
-            "leastcards" => games.sort_by_key(|g| g.cards),
-            _ => {}
-        }
         if games.is_empty() {
             log(t!("Koniec, nie ma więcej dropów.", "Done, no more card drops."));
             // skipped games may still have cards

@@ -9,7 +9,7 @@ use std::thread;
 
 const MARGIN: f32 = 10.0;
 const WIDTH: f32 = crate::tile::WIDTH + 2.0 * MARGIN;
-const HEIGHT: f32 = 420.0;
+const HEIGHT: f32 = 460.0;
 /// 215 px artwork + title above it; the table takes exactly the same space.
 const TILE_PANEL: f32 = 240.0 + 2.0 * MARGIN;
 
@@ -227,6 +227,25 @@ impl eframe::App for App {
                 ui.checkbox(&mut self.cfg.one_at_a_time, t!("Tylko jedna gra naraz", "Only one game at a time"));
                 ui.checkbox(&mut self.cfg.only_played, t!("Tylko gry już uruchamiane", "Only games already played"));
                 ui.checkbox(&mut self.cfg.keep_open, t!("Nie zamykaj po zebraniu wszystkich kart", "Keep open after all cards are collected"));
+                ui.checkbox(
+                    &mut self.cfg.fast_drop,
+                    t!(
+                        "Tryb Step 1/2 (wszystkie -> stop 1m -> po 10s -> powtarzaj co 30m)",
+                        "Step 1/2 mode (all -> stop 1m -> 10s each -> repeat every 30m)"
+                    ),
+                );
+                if self.cfg.fast_drop {
+                    ui.horizontal(|ui| {
+                        ui.add_space(18.0);
+                        ui.checkbox(
+                            &mut self.cfg.fast_drop_3h,
+                            t!(
+                                "Krok 1: czekaj 3 godziny zamiast 5 min (nowe konta / zwroty)",
+                                "Step 1: wait 3 hours instead of 5 min (new accounts / refunds)"
+                            ),
+                        );
+                    });
+                }
             });
             ui.horizontal(|ui| {
                 if ui.add_enabled(!running, egui::Button::new("▶ Start")).clicked() {
