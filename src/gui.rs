@@ -230,18 +230,19 @@ impl eframe::App for App {
                 ui.checkbox(&mut self.cfg.only_played, t!("Tylko gry już uruchamiane", "Only games already played"));
                 ui.checkbox(&mut self.cfg.keep_open, t!("Nie zamykaj po zebraniu wszystkich kart", "Keep open after all cards are collected"));
                 ui.checkbox(&mut self.cfg.fast_drop, t!("Tryb szybki", "Fast Mode"));
-                if self.cfg.fast_drop {
-                    ui.horizontal(|ui| {
-                        ui.add_space(18.0);
-                        ui.checkbox(
+                ui.horizontal(|ui| {
+                    ui.add_space(18.0);
+                    ui.add_visible(
+                        self.cfg.fast_drop,
+                        egui::Checkbox::new(
                             &mut self.cfg.fast_drop_3h,
                             t!(
                                 "Alternatywny 1-szy krok: czekaj 3 godziny zamiast 5 min (nowe konta/zwroty)",
                                 "Alternative 1st step: wait 3 hours instead of 5 min (new accounts/refunds)"
                             ),
-                        );
-                    });
-                }
+                        ),
+                    );
+                });
             });
             ui.horizontal(|ui| {
                 if ui.add_enabled(!running, egui::Button::new("▶ Start")).clicked() {
