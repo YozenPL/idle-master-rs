@@ -100,4 +100,4 @@ This project is not affiliated with Valve. Idling for cards may violate the Stea
 
 ## License
 
-GPL-2.0, the same as the original project. See `LICENSE`.
+GPL-2.0, See `LICENSE`.
