@@ -4,6 +4,9 @@ A Rust port of [Idle Master Extended](https://github.com/jonas-med-ett-s/idle_ma
 
 The program collects Steam Trading Card drops: it reads your badge pages, finds games that still have cards to drop and makes Steam see them as running, without you having to install or play them.
 
+## Screenshots
+<img width="479" height="489" alt="obraz" src="https://github.com/user-attachments/assets/d6e1ba38-445a-4120-894e-68ddc00f9b1f" /> <img width="478" height="494" alt="obraz" src="https://github.com/user-attachments/assets/a15e262c-3229-42a2-b67b-5c92d7382bc8" />
+
 ## Features
 
 - Graphical interface (egui) and a terminal mode (`--cli`)
@@ -75,11 +78,6 @@ The cookie expires quickly, so you will have to paste a new one from time to tim
 
 - On Wayland sessions, when `minimize_to_tray` is enabled, `WAYLAND_DISPLAY` and `WAYLAND_SOCKET` are unset in `main()` before `eframe`/`winit` initialization so the window uses XWayland.
 - On X11/XWayland, `withdraw()` sets `_NET_WM_STATE_SKIP_TASKBAR`, flushes and calls `conn.sync()` before unmapping the window to avoid race conditions with KWin.
-
-## Screenshots
-<img width="479" height="489" alt="obraz" src="https://github.com/user-attachments/assets/d6e1ba38-445a-4120-894e-68ddc00f9b1f" /> <img width="478" height="494" alt="obraz" src="https://github.com/user-attachments/assets/a15e262c-3229-42a2-b67b-5c92d7382bc8" />
-
-
 
 ## Uninstalling
 
